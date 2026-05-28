@@ -1,0 +1,473 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Physics "Did You Know?" — Instagram Carousel</title>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700;800&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: #1a1a1a;
+    font-family: 'Sora', sans-serif;
+    padding: 40px 20px;
+  }
+
+  h1 {
+    color: #fff;
+    text-align: center;
+    font-size: 18px;
+    font-weight: 600;
+    margin-bottom: 8px;
+    letter-spacing: .02em;
+  }
+
+  .instructions {
+    color: #999;
+    text-align: center;
+    font-size: 13px;
+    margin-bottom: 36px;
+    line-height: 1.6;
+  }
+
+  .instructions strong { color: #ddd; }
+
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(540px, 1fr));
+    gap: 32px;
+    max-width: 1200px;
+    margin: 0 auto;
+  }
+
+  .slide-wrap {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .slide-label {
+    color: #666;
+    font-size: 11px;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+  }
+
+  /* Each slide is exactly 540x540px (1:1, scale to 1080x1080 at 2x for Instagram) */
+  .slide {
+    width: 540px;
+    height: 540px;
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: 36px 38px 30px;
+    border-radius: 4px;
+  }
+
+  /* Top bar: tag + logo */
+  .top-bar {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+  }
+
+  .tag-group { display: flex; flex-direction: column; gap: 6px; }
+
+  .tag {
+    display: inline-block;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: .12em;
+    text-transform: uppercase;
+    padding: 5px 12px;
+    border-radius: 40px;
+    width: fit-content;
+  }
+
+  .slide-num {
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: .08em;
+    opacity: .5;
+  }
+
+  /* Logo placeholder */
+  .logo-box {
+    width: 64px;
+    height: 64px;
+    border-radius: 50%;
+    border: 2px dashed rgba(255,255,255,.3);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  .logo-box span {
+    font-size: 9px;
+    font-weight: 600;
+    text-align: center;
+    opacity: .5;
+    line-height: 1.3;
+  }
+
+  /* Middle content */
+  .mid { flex: 1; display: flex; flex-direction: column; justify-content: center; padding: 20px 0 10px; }
+
+  .icon-wrap {
+    font-size: 52px;
+    margin-bottom: 14px;
+    line-height: 1;
+  }
+
+  .fact-title {
+    font-size: 24px;
+    font-weight: 800;
+    line-height: 1.25;
+    margin-bottom: 12px;
+    letter-spacing: -.02em;
+  }
+
+  .fact-body {
+    font-size: 13px;
+    font-weight: 400;
+    line-height: 1.7;
+    opacity: .8;
+    max-width: 420px;
+  }
+
+  .formula {
+    margin-top: 16px;
+    display: inline-block;
+    padding: 8px 18px;
+    border-radius: 6px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 15px;
+    font-weight: 500;
+    letter-spacing: .04em;
+    background: rgba(255,255,255,.12);
+  }
+
+  /* Bottom bar */
+  .bot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-top: 14px;
+    border-top: 1px solid rgba(255,255,255,.12);
+  }
+
+  .brand {
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: .1em;
+    text-transform: uppercase;
+    opacity: .55;
+  }
+
+  .dot-row { display: flex; gap: 5px; }
+
+  .d {
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    background: rgba(255,255,255,.25);
+  }
+  .d.on { background: rgba(255,255,255,.85); }
+
+  /* Decorative corner accent */
+  .corner {
+    position: absolute;
+    width: 120px;
+    height: 120px;
+    border-radius: 50%;
+    opacity: .07;
+    pointer-events: none;
+  }
+  .corner.tl { top: -40px; left: -40px; }
+  .corner.br { bottom: -40px; right: -40px; }
+  .corner.tr { top: -50px; right: -50px; width: 160px; height: 160px; }
+
+  /* ── Individual slide themes ── */
+
+  /* S1 — deep navy blue */
+  .s1 { background: #0D1B3E; color: #D6E8FF; }
+  .s1 .tag { background: #1A4A9C; color: #D6E8FF; }
+  .s1 .corner { background: #4A90D9; }
+
+  /* S2 — forest green */
+  .s2 { background: #063320; color: #C8F0DC; }
+  .s2 .tag { background: #0E6B3E; color: #C8F0DC; }
+  .s2 .corner { background: #1FAD68; }
+
+  /* S3 — deep indigo */
+  .s3 { background: #1A0B4B; color: #E0D9FF; }
+  .s3 .tag { background: #4A3AAA; color: #E0D9FF; }
+  .s3 .corner { background: #7B6CE0; }
+
+  /* S4 — burnt sienna */
+  .s4 { background: #2D0E00; color: #FFD9C8; }
+  .s4 .tag { background: #8C3010; color: #FFD9C8; }
+  .s4 .corner { background: #D85A30; }
+
+  /* S5 — near black / space */
+  .s5 { background: #0A0A0A; color: #E8E5DC; }
+  .s5 .tag { background: #2E2E2E; color: #E8E5DC; }
+  .s5 .corner { background: #555; }
+
+  /* S6 — amber/ochre */
+  .s6 { background: #1E0C00; color: #FFE8BF; }
+  .s6 .tag { background: #7A4500; color: #FFE8BF; }
+  .s6 .corner { background: #C87800; }
+
+  /* S7 — magenta/pink */
+  .s7 { background: #2A0020; color: #FFD6F0; }
+  .s7 .tag { background: #8C1560; color: #FFD6F0; }
+  .s7 .corner { background: #CC3399; }
+
+  /* S8 — electric blue CTA */
+  .s8 { background: #002466; color: #BDD8FF; }
+  .s8 .tag { background: #0050CC; color: #BDD8FF; }
+  .s8 .corner { background: #4A90FF; }
+
+  /* Print */
+  @media print {
+    body { background: white; padding: 0; }
+    h1, .instructions { display: none; }
+    .grid { display: block; }
+    .slide-wrap { page-break-after: always; align-items: center; justify-content: center; height: 100vh; }
+    .slide-label { display: none; }
+    .slide { width: 540px; height: 540px; }
+  }
+</style>
+</head>
+<body>
+
+<h1>Physics "Did You Know?" — Instagram Carousel</h1>
+<p class="instructions">
+  <strong>How to use:</strong> Screenshot each slide at full size, or press <strong>Ctrl+P / Cmd+P</strong> to print all slides as PDF. &nbsp;|&nbsp;
+  Replace the <strong>dashed circle</strong> with your logo in any image editor. &nbsp;|&nbsp;
+  Each slide is <strong>1:1 square</strong> — ready for Instagram.
+</p>
+
+<div class="grid">
+
+  <!-- SLIDE 1 -->
+  <div class="slide-wrap">
+    <span class="slide-label">Slide 1 — Speed of Light</span>
+    <div class="slide s1">
+      <div class="corner tl"></div>
+      <div class="corner br"></div>
+      <div class="top-bar">
+        <div class="tag-group">
+          <span class="tag">Speed of light</span>
+          <span class="slide-num">Fact 01 / 08</span>
+        </div>
+        <div class="logo-box"><span>YOUR<br>LOGO</span></div>
+      </div>
+      <div class="mid">
+        <div class="icon-wrap">⚡</div>
+        <div class="fact-title">Light travels 299,792 km every single second</div>
+        <div class="fact-body">That's 7.5 times around the entire Earth in just 1 second. In a vacuum, nothing in the universe can travel faster than this.</div>
+        <div class="formula">c = 3 × 10⁸ m/s</div>
+      </div>
+      <div class="bot">
+        <span class="brand">Did you know? · Physics · NEET &amp; JEE</span>
+        <div class="dot-row"><div class="d on"></div><div class="d"></div><div class="d"></div><div class="d"></div><div class="d"></div><div class="d"></div><div class="d"></div><div class="d"></div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SLIDE 2 -->
+  <div class="slide-wrap">
+    <span class="slide-label">Slide 2 — Gravity</span>
+    <div class="slide s2">
+      <div class="corner tl"></div>
+      <div class="corner br"></div>
+      <div class="top-bar">
+        <div class="tag-group">
+          <span class="tag">Gravity</span>
+          <span class="slide-num">Fact 02 / 08</span>
+        </div>
+        <div class="logo-box"><span>YOUR<br>LOGO</span></div>
+      </div>
+      <div class="mid">
+        <div class="icon-wrap">🍎</div>
+        <div class="fact-title">Gravity is the weakest of all four fundamental forces</div>
+        <div class="fact-body">Yet it holds entire galaxies together! A tiny fridge magnet beats Earth's gravity on a paper clip every single day.</div>
+        <div class="formula">F = Gm₁m₂ / r²</div>
+      </div>
+      <div class="bot">
+        <span class="brand">Did you know? · Physics · NEET &amp; JEE</span>
+        <div class="dot-row"><div class="d"></div><div class="d on"></div><div class="d"></div><div class="d"></div><div class="d"></div><div class="d"></div><div class="d"></div><div class="d"></div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SLIDE 3 -->
+  <div class="slide-wrap">
+    <span class="slide-label">Slide 3 — Atoms</span>
+    <div class="slide s3">
+      <div class="corner tl"></div>
+      <div class="corner tr"></div>
+      <div class="top-bar">
+        <div class="tag-group">
+          <span class="tag">Atoms</span>
+          <span class="slide-num">Fact 03 / 08</span>
+        </div>
+        <div class="logo-box"><span>YOUR<br>LOGO</span></div>
+      </div>
+      <div class="mid">
+        <div class="icon-wrap">⚛️</div>
+        <div class="fact-title">An atom is 99.999% empty space</div>
+        <div class="fact-body">If the nucleus were the size of a football, the electron would orbit 10 km away. You are mostly empty space right now!</div>
+        <div class="formula">r_atom ≈ 10⁻¹⁰ m</div>
+      </div>
+      <div class="bot">
+        <span class="brand">Did you know? · Physics · NEET &amp; JEE</span>
+        <div class="dot-row"><div class="d"></div><div class="d"></div><div class="d on"></div><div class="d"></div><div class="d"></div><div class="d"></div><div class="d"></div><div class="d"></div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SLIDE 4 -->
+  <div class="slide-wrap">
+    <span class="slide-label">Slide 4 — Sound</span>
+    <div class="slide s4">
+      <div class="corner tl"></div>
+      <div class="corner br"></div>
+      <div class="top-bar">
+        <div class="tag-group">
+          <span class="tag">Sound waves</span>
+          <span class="slide-num">Fact 04 / 08</span>
+        </div>
+        <div class="logo-box"><span>YOUR<br>LOGO</span></div>
+      </div>
+      <div class="mid">
+        <div class="icon-wrap">🔊</div>
+        <div class="fact-title">Sound travels 4× faster in water than in air</div>
+        <div class="fact-body">Air: ~343 m/s · Water: ~1,480 m/s · Steel: ~5,100 m/s. In outer space? Complete silence — no medium, no sound.</div>
+        <div class="formula">v(air) = 343 m/s</div>
+      </div>
+      <div class="bot">
+        <span class="brand">Did you know? · Physics · NEET &amp; JEE</span>
+        <div class="dot-row"><div class="d"></div><div class="d"></div><div class="d"></div><div class="d on"></div><div class="d"></div><div class="d"></div><div class="d"></div><div class="d"></div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SLIDE 5 -->
+  <div class="slide-wrap">
+    <span class="slide-label">Slide 5 — Black Holes & Time</span>
+    <div class="slide s5">
+      <div class="corner tl"></div>
+      <div class="corner br"></div>
+      <div class="top-bar">
+        <div class="tag-group">
+          <span class="tag">Black holes</span>
+          <span class="slide-num">Fact 05 / 08</span>
+        </div>
+        <div class="logo-box"><span>YOUR<br>LOGO</span></div>
+      </div>
+      <div class="mid">
+        <div class="icon-wrap">🌀</div>
+        <div class="fact-title">Time slows down near a black hole — real physics, not sci-fi</div>
+        <div class="fact-body">Einstein proved gravity bends time. Near a black hole, a clock ticks slower. GPS satellites correct for this every single day.</div>
+        <div class="formula">Δt' = Δt√(1 − 2GM/rc²)</div>
+      </div>
+      <div class="bot">
+        <span class="brand">Did you know? · Physics · NEET &amp; JEE</span>
+        <div class="dot-row"><div class="d"></div><div class="d"></div><div class="d"></div><div class="d"></div><div class="d on"></div><div class="d"></div><div class="d"></div><div class="d"></div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SLIDE 6 -->
+  <div class="slide-wrap">
+    <span class="slide-label">Slide 6 — Absolute Zero</span>
+    <div class="slide s6">
+      <div class="corner tl"></div>
+      <div class="corner br"></div>
+      <div class="top-bar">
+        <div class="tag-group">
+          <span class="tag">Thermodynamics</span>
+          <span class="slide-num">Fact 06 / 08</span>
+        </div>
+        <div class="logo-box"><span>YOUR<br>LOGO</span></div>
+      </div>
+      <div class="mid">
+        <div class="icon-wrap">🌡️</div>
+        <div class="fact-title">Absolute zero is −273.15 °C — atoms nearly stop moving</div>
+        <div class="fact-body">At 0 Kelvin, particles have minimum energy. It has never been fully achieved — scientists have gotten within billionths of a Kelvin.</div>
+        <div class="formula">0 K = −273.15 °C</div>
+      </div>
+      <div class="bot">
+        <span class="brand">Did you know? · Physics · NEET &amp; JEE</span>
+        <div class="dot-row"><div class="d"></div><div class="d"></div><div class="d"></div><div class="d"></div><div class="d"></div><div class="d on"></div><div class="d"></div><div class="d"></div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SLIDE 7 -->
+  <div class="slide-wrap">
+    <span class="slide-label">Slide 7 — Quantum Physics</span>
+    <div class="slide s7">
+      <div class="corner tl"></div>
+      <div class="corner br"></div>
+      <div class="top-bar">
+        <div class="tag-group">
+          <span class="tag">Quantum physics</span>
+          <span class="slide-num">Fact 07 / 08</span>
+        </div>
+        <div class="logo-box"><span>YOUR<br>LOGO</span></div>
+      </div>
+      <div class="mid">
+        <div class="icon-wrap">∞</div>
+        <div class="fact-title">An electron can be in two places at the same time</div>
+        <div class="fact-body">Quantum superposition means particles exist in multiple states simultaneously — until observed. Quantum computers use this today!</div>
+        <div class="formula">Ψ = α|0⟩ + β|1⟩</div>
+      </div>
+      <div class="bot">
+        <span class="brand">Did you know? · Physics · NEET &amp; JEE</span>
+        <div class="dot-row"><div class="d"></div><div class="d"></div><div class="d"></div><div class="d"></div><div class="d"></div><div class="d"></div><div class="d on"></div><div class="d"></div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SLIDE 8 — CTA -->
+  <div class="slide-wrap">
+    <span class="slide-label">Slide 8 — Call to Action</span>
+    <div class="slide s8">
+      <div class="corner tl"></div>
+      <div class="corner br"></div>
+      <div class="top-bar">
+        <div class="tag-group">
+          <span class="tag">Join us</span>
+          <span class="slide-num">Slide 08 / 08</span>
+        </div>
+        <div class="logo-box"><span>YOUR<br>LOGO</span></div>
+      </div>
+      <div class="mid">
+        <div class="icon-wrap">🎓</div>
+        <div class="fact-title">Love physics? Master it for NEET &amp; JEE with us!</div>
+        <div class="fact-body">From Mechanics to Modern Physics — every concept made crystal clear. Batches for Class XI &amp; XII · NEET · IIT JEE · OUAT · NISER · IISER</div>
+        <div class="formula" style="background:rgba(255,255,255,.18);">Free demo class — enrol now</div>
+      </div>
+      <div class="bot">
+        <span class="brand">Your institute · Bhubaneswar, Odisha</span>
+        <div class="dot-row"><div class="d"></div><div class="d"></div><div class="d"></div><div class="d"></div><div class="d"></div><div class="d"></div><div class="d"></div><div class="d on"></div></div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<p style="color:#555;text-align:center;font-size:12px;margin-top:48px;padding-bottom:40px;">
+  To save as PDF → Ctrl+P / Cmd+P → Save as PDF · Disable headers &amp; footers · Set margins to None
+</p>
+
+</body>
+</html>
